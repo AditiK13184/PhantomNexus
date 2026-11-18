@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import ctypes
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import ipaddress
 import json
 import logging
@@ -23,13 +23,73 @@ SUSPICIOUS_PORTS = {23, 2323, 4444, 48101, 5555, 6667}
 
 
 def is_admin_process() -> bool:
-    """Verify whether current process runs with elevated Administrator privileges on Windows."""
+    """Verify whether current process runs with elevated Administrator privileges on Windows.
+    
+    Uses a 3-tier validation strategy:
+    1. Direct raw socket creation probe (authoritative proof of socket.SOCK_RAW permissions).
+    2. Shell32 IsUserAnAdmin() API check.
+    3. Advapi32 GetTokenInformation(TokenElevation) token integrity check.
+    """
+    if sys.platform != "win32":
+        try:
+            return os.geteuid() == 0  # type: ignore[attr-defined]
+        except Exception:
+            return False
+
+    # Tier 1: Authoritative socket capability probe
+    # If the process can instantiate an AF_INET/SOCK_RAW socket, it undeniably possesses
+    # the exact privileges required for packet sniffing regardless of token virtualization quirks.
     try:
-        if sys.platform == "win32":
-            return bool(ctypes.windll.shell32.IsUserAnAdmin() != 0)
-        return os.geteuid() == 0  # type: ignore[attr-defined]
+        probe_sock = socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_IP)
+        probe_sock.close()
+        return True
+    except PermissionError:
+        pass
+    except OSError as e:
+        # WinError 10013 indicates permission denied; any other error (such as address in use)
+        # indicates socket creation was permitted past the security boundary.
+        if getattr(e, "winerror", None) != 10013:
+            return True
+
+    # Tier 2: Shell32 IsUserAnAdmin API check
+    try:
+        if ctypes.windll.shell32.IsUserAnAdmin() != 0:
+            return True
     except Exception:
-        return False
+        pass
+
+    # Tier 3: Advapi32 OpenProcessToken + GetTokenInformation (TokenElevation)
+    try:
+        import ctypes.wintypes
+        token = ctypes.wintypes.HANDLE()
+        kernel32 = ctypes.windll.kernel32
+        advapi32 = ctypes.windll.advapi32
+        current_process = kernel32.GetCurrentProcess()
+        TOKEN_QUERY = 0x0008
+
+        if advapi32.OpenProcessToken(current_process, TOKEN_QUERY, ctypes.byref(token)):
+            class TOKEN_ELEVATION(ctypes.Structure):
+                _fields_ = [("TokenIsElevated", ctypes.c_ulong)]
+
+            elevation = TOKEN_ELEVATION()
+            ret_len = ctypes.c_ulong()
+            TokenElevation = 20
+
+            if advapi32.GetTokenInformation(
+                token,
+                TokenElevation,
+                ctypes.byref(elevation),
+                ctypes.sizeof(elevation),
+                ctypes.byref(ret_len),
+            ):
+                kernel32.CloseHandle(token)
+                if elevation.TokenIsElevated != 0:
+                    return True
+            kernel32.CloseHandle(token)
+    except Exception:
+        pass
+
+    return False
 
 
 def _get_local_ip() -> str:
@@ -209,26 +269,51 @@ class LiveMonitoringSession:
 
             # Protocol & Port counting
             dest_port = flow["dest_port"]
+            src_port = flow.get("src_port", 0)
             protocol = flow["protocol"]
-            self.port_frequencies[dest_port] = self.port_frequencies.get(dest_port, 0) + 1
+            reported_port = dest_port if dest_port > 0 else src_port
+            if reported_port > 0:
+                self.port_frequencies[reported_port] = self.port_frequencies.get(reported_port, 0) + 1
             self.protocol_frequencies[protocol] = self.protocol_frequencies.get(protocol, 0) + 1
 
-            # Destination tracking
-            if flow["dest_ip"] != self.target_ip:
-                self.unique_destinations.add(flow["dest_ip"])
+            # Destination & peer tracking (bidirectional)
+            peer_ip = flow["dest_ip"] if flow["dest_ip"] != self.target_ip else flow["src_ip"]
+            if peer_ip and peer_ip != self.target_ip:
+                self.unique_destinations.add(peer_ip)
 
-            # Time series bucketing (by 5-second interval)
-            bucket_key = flow["timestamp"][:18] + "0"  # rough 10s slice
+            # Time series bucketing (2-second resolution with clean HH:MM:SS timestamps)
+            try:
+                dt = datetime.fromisoformat(flow["timestamp"])
+                sec_bucket = (dt.second // 2) * 2
+                bucket_dt = dt.replace(second=sec_bucket, microsecond=0)
+                bucket_key = bucket_dt.strftime("%H:%M:%S")
+                bucket_iso = bucket_dt.isoformat()
+            except Exception:
+                bucket_key = flow["timestamp"][:19]
+                bucket_iso = flow["timestamp"]
+
             if bucket_key not in self.time_series_buckets:
-                self.time_series_buckets[bucket_key] = {"timestamp": bucket_key, "packets": 0, "bytes": 0}
+                self.time_series_buckets[bucket_key] = {
+                    "timestamp": bucket_key,
+                    "iso_timestamp": bucket_iso,
+                    "packets": 0,
+                    "bytes": 0,
+                }
             self.time_series_buckets[bucket_key]["packets"] += 1
             self.time_series_buckets[bucket_key]["bytes"] += flow["bytes"]
 
-            # Anomaly Checks
-            anomalies: list[str] = []
-            if dest_port in SUSPICIOUS_PORTS and dest_port not in self.suspicious_port_hits:
-                self.suspicious_port_hits.append(dest_port)
+            # Anomaly Checks: inspect both dest_port and src_port
+            active_ports = set()
+            if dest_port in SUSPICIOUS_PORTS:
+                active_ports.add(dest_port)
+            if src_port in SUSPICIOUS_PORTS:
+                active_ports.add(src_port)
 
+            for p in active_ports:
+                if p not in self.suspicious_port_hits:
+                    self.suspicious_port_hits.append(p)
+
+            anomalies: list[str] = []
             if self.suspicious_port_hits:
                 anomalies.append(f"Suspicious port activity ({', '.join(map(str, self.suspicious_port_hits))})")
 
@@ -283,7 +368,31 @@ class LiveMonitoringSession:
     def snapshot(self) -> dict[str, Any]:
         with self._lock:
             # Sort time series buckets by time
-            sorted_series = sorted(self.time_series_buckets.values(), key=lambda b: b["timestamp"])[-20:]
+            sorted_series = sorted(
+                self.time_series_buckets.values(),
+                key=lambda b: b.get("iso_timestamp", b["timestamp"]),
+            )[-20:]
+
+            # If only 1 bucket exists, prepend an initial baseline point to ensure Recharts AreaChart renders
+            if len(sorted_series) == 1:
+                first_point = sorted_series[0]
+                try:
+                    dt = datetime.fromisoformat(first_point.get("iso_timestamp", self.start_time.isoformat()))
+                    prev_dt = dt - timedelta(seconds=2)
+                    prev_label = prev_dt.strftime("%H:%M:%S")
+                    prev_iso = prev_dt.isoformat()
+                except Exception:
+                    prev_label = "00:00:00"
+                    prev_iso = ""
+                sorted_series = [
+                    {
+                        "timestamp": prev_label,
+                        "iso_timestamp": prev_iso,
+                        "packets": 0,
+                        "bytes": 0,
+                    }
+                ] + sorted_series
+
             top_ports = sorted(
                 [{"port": str(p), "count": c} for p, c in self.port_frequencies.items()],
                 key=lambda x: x["count"],
@@ -342,9 +451,11 @@ class LiveMonitorService:
 
     def get_system_diagnostics(self) -> dict[str, Any]:
         """Expose real-time process elevation, PID, and network interface status."""
+        is_elevated = is_admin_process()
         return {
             "backend_pid": os.getpid(),
-            "is_process_elevated": is_admin_process(),
+            "is_process_elevated": is_elevated,
+            "is_admin": is_elevated,
             "default_local_ip": _get_local_ip(),
             "available_interfaces": get_available_interfaces(),
             "has_active_session": self.active_session_id is not None,
@@ -374,6 +485,28 @@ class LiveMonitorService:
 
         session_id = f"live_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}_{clean_ip.replace('.', '_')}"
         session = LiveMonitoringSession(target_ip=clean_ip, session_id=session_id)
+
+        # Enforce Windows administrator privilege requirement before creating an active session
+        elevated = is_admin_process()
+        session.is_process_elevated = elevated
+
+        if sys.platform == "win32" and not elevated:
+            session.is_active = False
+            session.stop_time = datetime.now(timezone.utc)
+            session.engine_status = "PERMISSION_DENIED"
+            session.engine_message = (
+                f"Backend server process (PID {session.backend_pid}) lacks Administrator privileges. "
+                "Windows requires Administrator elevation for raw packet sniffing (socket.SOCK_RAW). "
+                f"Please close PID {session.backend_pid} and run PowerShell as Administrator."
+            )
+            self.sessions[session_id] = session
+            self.active_session_id = None
+            return {
+                "success": False,
+                "error": session.engine_message,
+                "session": session.snapshot(),
+            }
+
         self.sessions[session_id] = session
         self.active_session_id = session_id
 
@@ -387,9 +520,15 @@ class LiveMonitorService:
         session._thread = thread
         thread.start()
 
+        # Brief wait to verify worker socket initialization
+        thread.join(timeout=0.15)
+
+        is_success = session.is_active and session.engine_status not in ("PERMISSION_DENIED", "BIND_FAILED", "SOCKET_CREATE_FAILED")
+        error_msg = session.engine_message if not is_success else None
+
         return {
-            "success": True,
-            "error": None,
+            "success": is_success,
+            "error": error_msg,
             "session": session.snapshot(),
         }
 
@@ -410,7 +549,25 @@ class LiveMonitorService:
 
     def get_status(self, session_id: str | None = None) -> dict[str, Any]:
         target_id = session_id or self.active_session_id
-        if not target_id or target_id not in self.sessions:
+        if not target_id:
+            # If no active session and no session_id given, check if any previous valid session exists
+            if self.sessions:
+                last_session = list(self.sessions.values())[-1]
+                # If the previous session failed due to lack of elevation, but the server is now elevated,
+                # do not return the stale failed session.
+                if last_session.engine_status != "PERMISSION_DENIED" or not is_admin_process():
+                    return {
+                        "has_active_session": last_session.is_active,
+                        "session": last_session.snapshot(),
+                        "diagnostics": self.get_system_diagnostics(),
+                    }
+            return {
+                "has_active_session": False,
+                "session": None,
+                "diagnostics": self.get_system_diagnostics(),
+            }
+
+        if target_id not in self.sessions:
             return {
                 "has_active_session": False,
                 "session": None,
@@ -493,34 +650,49 @@ class LiveMonitorService:
         # Step 1: Check Administrator Elevation explicitly
         session.is_process_elevated = is_admin_process()
         if not session.is_process_elevated:
-            session.engine_status = "PERMISSION_DENIED"
-            session.engine_message = (
-                f"Backend server process (PID {session.backend_pid}) is running as a standard non-elevated user. "
-                "Windows requires Administrator privileges for raw packet sniffing. "
-                f"Please close PID {session.backend_pid} and run PowerShell as Administrator."
-            )
+            with session._lock:
+                session.engine_status = "PERMISSION_DENIED"
+                session.is_active = False
+                session.stop_time = datetime.now(timezone.utc)
+                session.engine_message = (
+                    f"Backend server process (PID {session.backend_pid}) is running as a standard non-elevated user. "
+                    "Windows requires Administrator privileges for raw packet sniffing. "
+                    f"Please close PID {session.backend_pid} and run PowerShell as Administrator."
+                )
+            if self.active_session_id == session.session_id:
+                self.active_session_id = None
             return
 
         # Step 2: Try creating the raw socket
         try:
             raw_socket = socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_IP)
         except PermissionError:
-            session.engine_status = "PERMISSION_DENIED"
-            session.engine_message = (
-                f"Permission denied creating raw socket (PID {session.backend_pid}). "
-                "Ensure process is running with elevated Administrator privileges."
-            )
+            with session._lock:
+                session.engine_status = "PERMISSION_DENIED"
+                session.is_active = False
+                session.stop_time = datetime.now(timezone.utc)
+                session.engine_message = (
+                    f"Permission denied creating raw socket (PID {session.backend_pid}). "
+                    "Ensure process is running with elevated Administrator privileges."
+                )
+            if self.active_session_id == session.session_id:
+                self.active_session_id = None
             return
         except OSError as e:
-            if getattr(e, "winerror", None) == 10013:
-                session.engine_status = "PERMISSION_DENIED"
-                session.engine_message = (
-                    f"Windows permission error [WinError 10013] on PID {session.backend_pid}. "
-                    "Process lacks Administrator elevation token."
-                )
-                return
-            session.engine_status = "SOCKET_CREATE_FAILED"
-            session.engine_message = f"Failed to create raw socket: {str(e)}"
+            with session._lock:
+                session.is_active = False
+                session.stop_time = datetime.now(timezone.utc)
+                if getattr(e, "winerror", None) == 10013:
+                    session.engine_status = "PERMISSION_DENIED"
+                    session.engine_message = (
+                        f"Windows permission error [WinError 10013] on PID {session.backend_pid}. "
+                        "Process lacks Administrator elevation token."
+                    )
+                else:
+                    session.engine_status = "SOCKET_CREATE_FAILED"
+                    session.engine_message = f"Failed to create raw socket: {str(e)}"
+            if self.active_session_id == session.session_id:
+                self.active_session_id = None
             return
 
         # Step 3: Bind to local interface
@@ -528,8 +700,13 @@ class LiveMonitorService:
             raw_socket.bind((bind_ip, 0))
             raw_socket.settimeout(1.0)
         except Exception as e:
-            session.engine_status = "BIND_FAILED"
-            session.engine_message = f"Failed to bind raw socket to interface {bind_ip}: {str(e)}"
+            with session._lock:
+                session.is_active = False
+                session.stop_time = datetime.now(timezone.utc)
+                session.engine_status = "BIND_FAILED"
+                session.engine_message = f"Failed to bind raw socket to interface {bind_ip}: {str(e)}"
+            if self.active_session_id == session.session_id:
+                self.active_session_id = None
             if raw_socket:
                 raw_socket.close()
             return
@@ -549,12 +726,13 @@ class LiveMonitorService:
                 )
 
         mode_name = "promiscuous mode" if session.promiscuous_mode else "standard host raw-socket mode"
-        session.engine_status = (
-            "RUNNING_WITH_PROMISCUOUS_PRIVILEGES"
-            if session.promiscuous_mode
-            else "RUNNING_STANDARD_PRIVILEGES"
-        )
-        session.engine_message = f"Listening on interface {bind_ip} in {mode_name} for traffic matching {session.target_ip}"
+        with session._lock:
+            session.engine_status = (
+                "RUNNING_WITH_PROMISCUOUS_PRIVILEGES"
+                if session.promiscuous_mode
+                else "RUNNING_STANDARD_PRIVILEGES"
+            )
+            session.engine_message = f"Listening on interface {bind_ip} in {mode_name} for traffic matching {session.target_ip}"
 
         try:
             while not session._stop_event.is_set():
@@ -568,8 +746,9 @@ class LiveMonitorService:
                 if not packet_bytes:
                     continue
 
-                session.total_interface_packets += 1
-                session.total_interface_bytes += len(packet_bytes)
+                with session._lock:
+                    session.total_interface_packets += 1
+                    session.total_interface_bytes += len(packet_bytes)
 
                 parsed = _parse_ipv4_packet(packet_bytes)
                 if not parsed:
@@ -585,6 +764,15 @@ class LiveMonitorService:
                     session.update_analytics(parsed)
 
         finally:
+            with session._lock:
+                session.is_active = False
+                if not session.stop_time:
+                    session.stop_time = datetime.now(timezone.utc)
+                if session.engine_status in ("INITIALIZING", "RUNNING_STANDARD_PRIVILEGES", "RUNNING_WITH_PROMISCUOUS_PRIVILEGES"):
+                    session.engine_status = "STOPPED"
+                    session.engine_message = "Capture stopped."
+            if self.active_session_id == session.session_id:
+                self.active_session_id = None
             if raw_socket:
                 try:
                     if hasattr(socket, "SIO_RCVALL") and session.promiscuous_mode:

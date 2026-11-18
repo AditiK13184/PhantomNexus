@@ -42,6 +42,12 @@ export default function LiveMonitoring() {
   const [error, setError] = useState('');
   const [ipError, setIpError] = useState('');
   const pollIntervalRef = useRef(null);
+  const sessionIdRef = useRef(null);
+
+  // Keep ref synchronized with session id
+  useEffect(() => {
+    sessionIdRef.current = session?.session_id;
+  }, [session?.session_id]);
 
   // Validate IPv4 format
   function validateIp(value) {
@@ -78,16 +84,32 @@ export default function LiveMonitoring() {
     loadDiagnostics();
   }, []);
 
-  // Periodic Status Polling
+  // Periodic Status Polling with real-time state synchronization
   useEffect(() => {
     async function fetchStatus() {
       try {
-        const response = await getLiveMonitoringStatus(session?.session_id);
+        const response = await getLiveMonitoringStatus(sessionIdRef.current);
         if (response?.session) {
-          setSession(response.session);
+          // If the server is elevated, don't restore stale PERMISSION_DENIED sessions
+          const isServerElevated = Boolean(
+            response?.diagnostics?.is_process_elevated ?? response?.diagnostics?.is_admin
+          );
+          if (isServerElevated && response.session.engine_status === 'PERMISSION_DENIED') {
+            setSession(null);
+          } else {
+            setSession(response.session);
+          }
+        } else if (response && response.has_active_session === false) {
+          setSession((prev) => (prev ? { ...prev, is_active: false } : null));
         }
         if (response?.diagnostics) {
           setDiagnostics(response.diagnostics);
+          const isServerElevated = Boolean(
+            response.diagnostics.is_process_elevated ?? response.diagnostics.is_admin
+          );
+          if (isServerElevated) {
+            setError((prev) => (prev && prev.includes('Administrator') ? '' : prev));
+          }
         }
       } catch (err) {
         console.warn('Status poll error:', err);
@@ -107,7 +129,7 @@ export default function LiveMonitoring() {
     return () => {
       if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
     };
-  }, [session?.is_active, session?.session_id]);
+  }, [session?.is_active]);
 
   async function handleStart() {
     setError('');
@@ -116,10 +138,11 @@ export default function LiveMonitoring() {
     setIsStarting(true);
     try {
       const result = await startLiveMonitoring(targetIp.trim());
+      if (result.session) {
+        setSession(result.session);
+      }
       if (!result.success) {
         setError(result.error || 'Failed to start live capture');
-      } else {
-        setSession(result.session);
       }
     } catch (err) {
       setError(err.message || 'Error connecting to backend API');
@@ -144,9 +167,13 @@ export default function LiveMonitoring() {
 
   const isCapturing = Boolean(session?.is_active);
   const targetVerified = Boolean(session?.target_packets_verified > 0);
-  const permissionDenied = session?.engine_status === 'PERMISSION_DENIED' || (diagnostics && !diagnostics.is_admin);
-  const currentPid = session?.backend_pid || diagnostics?.backend_pid;
-  const isElevated = session?.is_process_elevated ?? diagnostics?.is_admin;
+  const currentPid = diagnostics?.backend_pid || session?.backend_pid;
+  const isElevated = Boolean(
+    diagnostics
+      ? diagnostics.is_process_elevated ?? diagnostics.is_admin
+      : session?.is_process_elevated
+  );
+  const permissionDenied = Boolean(diagnostics ? !isElevated : session?.engine_status === 'PERMISSION_DENIED');
   const availableInterfaces = session?.available_interfaces || diagnostics?.available_interfaces || [];
   const isLoopbackTarget = targetIp.trim() === '127.0.0.1';
 
@@ -453,8 +480,12 @@ export default function LiveMonitoring() {
                       </linearGradient>
                     </defs>
                     <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
-                    <XAxis dataKey="timestamp" tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} />
-                    <YAxis tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} />
+                    <XAxis
+                      dataKey="timestamp"
+                      tick={{ fill: 'var(--chart-axis)', fontSize: 10 }}
+                      tickFormatter={(val) => (typeof val === 'string' && val.includes('T') ? val.split('T')[1].substring(0, 8) : val)}
+                    />
+                    <YAxis tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} allowDecimals={false} />
                     <Tooltip
                       contentStyle={{
                         background: 'var(--chart-tooltip-bg)',

@@ -1,0 +1,481 @@
+{
+  "session_id": "live_20261118_151200_10_242_191_195",
+  "target_ip": "10.242.191.195",
+  "device_id": "live_10_242_191_195",
+  "start_time": "2026-11-18T15:12:00.832739+00:00",
+  "stop_time": "2026-11-18T15:13:09.105387+00:00",
+  "duration_seconds": 68,
+  "is_active": false,
+  "backend_pid": 31332,
+  "is_process_elevated": true,
+  "available_interfaces": [
+    "10.242.191.11",
+    "192.168.56.1"
+  ],
+  "local_interface_ip": "10.242.191.11",
+  "promiscuous_mode": true,
+  "engine_status": "STOPPED",
+  "engine_message": "Capture stopped cleanly.",
+  "total_interface_packets": 76,
+  "total_interface_bytes": 6295,
+  "target_packets_verified": 35,
+  "target_bytes_verified": 3859,
+  "verification_state": "TARGET_TRAFFIC_VERIFIED",
+  "trust_score": 100.0,
+  "risk_level": "safe",
+  "detected_anomalies": [],
+  "suspicious_ports": [],
+  "unique_destinations_count": 3,
+  "traffic_history": [
+    {
+      "timestamp": "15:12:04",
+      "iso_timestamp": "2026-11-18T15:12:04+00:00",
+      "packets": 2,
+      "bytes": 162
+    },
+    {
+      "timestamp": "15:12:06",
+      "iso_timestamp": "2026-11-18T15:12:06+00:00",
+      "packets": 1,
+      "bytes": 105
+    },
+    {
+      "timestamp": "15:12:08",
+      "iso_timestamp": "2026-11-18T15:12:08+00:00",
+      "packets": 2,
+      "bytes": 178
+    },
+    {
+      "timestamp": "15:12:10",
+      "iso_timestamp": "2026-11-18T15:12:10+00:00",
+      "packets": 1,
+      "bytes": 105
+    },
+    {
+      "timestamp": "15:12:30",
+      "iso_timestamp": "2026-11-18T15:12:30+00:00",
+      "packets": 7,
+      "bytes": 746
+    },
+    {
+      "timestamp": "15:12:32",
+      "iso_timestamp": "2026-11-18T15:12:32+00:00",
+      "packets": 2,
+      "bytes": 290
+    },
+    {
+      "timestamp": "15:12:34",
+      "iso_timestamp": "2026-11-18T15:12:34+00:00",
+      "packets": 2,
+      "bytes": 226
+    },
+    {
+      "timestamp": "15:12:36",
+      "iso_timestamp": "2026-11-18T15:12:36+00:00",
+      "packets": 2,
+      "bytes": 226
+    },
+    {
+      "timestamp": "15:12:38",
+      "iso_timestamp": "2026-11-18T15:12:38+00:00",
+      "packets": 13,
+      "bytes": 1506
+    },
+    {
+      "timestamp": "15:12:40",
+      "iso_timestamp": "2026-11-18T15:12:40+00:00",
+      "packets": 2,
+      "bytes": 210
+    },
+    {
+      "timestamp": "15:13:00",
+      "iso_timestamp": "2026-11-18T15:13:00+00:00",
+      "packets": 1,
+      "bytes": 105
+    }
+  ],
+  "port_distribution": [
+    {
+      "port": "5353",
+      "count": 21
+    },
+    {
+      "port": "53",
+      "count": 5
+    },
+    {
+      "port": "1900",
+      "count": 4
+    },
+    {
+      "port": "52960",
+      "count": 1
+    },
+    {
+      "port": "52971",
+      "count": 1
+    },
+    {
+      "port": "59668",
+      "count": 1
+    }
+  ],
+  "protocol_distribution": [
+    {
+      "protocol": "UDP",
+      "count": 35
+    }
+  ],
+  "recent_flows": [
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:05.037110+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 73,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:05.243283+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 89,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:07.090664+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 105,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:08.109715+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 105,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:09.471635+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 73,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:11.025000+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 105,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:31.363411+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 68,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:31.367305+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 89,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:31.368565+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 105,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:31.371874+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 121,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:31.375310+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 137,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:31.465242+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "239.255.255.250",
+      "dest_port": 1900,
+      "protocol": "UDP",
+      "bytes": 153,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:31.466484+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 73,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:32.338624+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 137,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:33.620988+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "239.255.255.250",
+      "dest_port": 1900,
+      "protocol": "UDP",
+      "bytes": 153,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:35.347722+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 73,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:35.785777+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "239.255.255.250",
+      "dest_port": 1900,
+      "protocol": "UDP",
+      "bytes": 153,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:37.204762+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 73,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:37.500517+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "239.255.255.250",
+      "dest_port": 1900,
+      "protocol": "UDP",
+      "bytes": 153,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:38.161512+00:00",
+      "src_ip": "10.242.191.11",
+      "dest_ip": "10.242.191.195",
+      "dest_port": 53,
+      "protocol": "UDP",
+      "bytes": 94,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:38.162037+00:00",
+      "src_ip": "10.242.191.11",
+      "dest_ip": "10.242.191.195",
+      "dest_port": 53,
+      "protocol": "UDP",
+      "bytes": 94,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:38.193863+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "10.242.191.11",
+      "dest_port": 52960,
+      "protocol": "UDP",
+      "bytes": 179,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:38.197050+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "10.242.191.11",
+      "dest_port": 52971,
+      "protocol": "UDP",
+      "bytes": 191,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:39.136351+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 89,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:39.138993+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 105,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:39.142132+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 105,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:39.851645+00:00",
+      "src_ip": "10.242.191.11",
+      "dest_ip": "10.242.191.195",
+      "dest_port": 53,
+      "protocol": "UDP",
+      "bytes": 69,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:39.853134+00:00",
+      "src_ip": "10.242.191.11",
+      "dest_ip": "10.242.191.195",
+      "dest_port": 53,
+      "protocol": "UDP",
+      "bytes": 69,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:39.853721+00:00",
+      "src_ip": "10.242.191.11",
+      "dest_ip": "10.242.191.195",
+      "dest_port": 53,
+      "protocol": "UDP",
+      "bytes": 69,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:39.875558+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "10.242.191.11",
+      "dest_port": 59668,
+      "protocol": "UDP",
+      "bytes": 138,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:39.875947+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "10.242.191.11",
+      "dest_port": 60266,
+      "protocol": "UDP",
+      "bytes": 200,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:39.876416+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "10.242.191.11",
+      "dest_port": 64719,
+      "protocol": "UDP",
+      "bytes": 104,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:40.139538+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 105,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:12:41.145539+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 105,
+      "packets": 1
+    },
+    {
+      "device_id": "live_10_242_191_195",
+      "timestamp": "2026-11-18T15:13:01.307973+00:00",
+      "src_ip": "10.242.191.195",
+      "dest_ip": "224.0.0.251",
+      "dest_port": 5353,
+      "protocol": "UDP",
+      "bytes": 105,
+      "packets": 1
+    }
+  ]
+}

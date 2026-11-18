@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import NetworkGraph from '../components/NetworkGraph';
 import TrustScoreChart from '../components/TrustScoreChart';
-import { getDevices, getRiskGraph, getTrustScores } from '../services/api';
+import { getDevices, getRiskGraph, getTrustScores, getLiveMonitoringStatus } from '../services/api';
 
 const PIE_COLORS = ['#4be2c5', '#ffb454', '#ff6b6b'];
 
@@ -30,9 +31,12 @@ export default function Dashboard() {
   const [devices, setDevices] = useState([]);
   const [trustScores, setTrustScores] = useState([]);
   const [graph, setGraph] = useState({ nodes: [], edges: [] });
+  const [liveStatus, setLiveStatus] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    let isMounted = true;
+
     async function load() {
       try {
         const [deviceResponse, trustResponse, graphResponse] = await Promise.all([
@@ -40,15 +44,34 @@ export default function Dashboard() {
           getTrustScores(),
           getRiskGraph(),
         ]);
-        setDevices(deviceResponse);
-        setTrustScores(trustResponse);
-        setGraph(graphResponse);
+        if (isMounted) {
+          setDevices(deviceResponse);
+          setTrustScores(trustResponse);
+          setGraph(graphResponse);
+        }
       } catch (loadError) {
-        setError(loadError.message);
+        if (isMounted) {
+          setError(loadError.message);
+        }
+      }
+
+      try {
+        const live = await getLiveMonitoringStatus();
+        if (isMounted) {
+          setLiveStatus(live);
+        }
+      } catch {
+        // live status is non-fatal
       }
     }
 
     load();
+    const interval = setInterval(load, 5000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
   }, []);
 
   const riskyDevices = devices.filter((device) => device.trust_score < 70);
@@ -75,6 +98,29 @@ export default function Dashboard() {
           Monitor trust degradation, drift movement, and propagation pressure across connected IoT assets from one incident-oriented view.
         </p>
       </section>
+
+      {/* Live Monitoring Active Telemetry Banner */}
+      {liveStatus?.has_active_session && liveStatus?.session?.is_active && (
+        <section className="rounded-3xl border border-emerald-500/40 bg-emerald-950/20 p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="h-3 w-3 rounded-full bg-emerald-400 animate-pulse" />
+            <div>
+              <p className="font-semibold text-emerald-200 text-sm">
+                Live Network Capture Active: Target <span className="font-mono text-white">{liveStatus.session.target_ip}</span>
+              </p>
+              <p className="text-xs text-emerald-300/80 mt-0.5">
+                {liveStatus.session.target_packets_verified} verified target packets • {liveStatus.session.total_interface_packets} interface frames • Live Trust: {liveStatus.session.trust_score}/100
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/live-monitoring"
+            className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-400/20 transition"
+          >
+            Open Live Console →
+          </Link>
+        </section>
+      )}
 
       <section className="grid gap-4 md:grid-cols-3">
         {[
