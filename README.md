@@ -8,24 +8,53 @@
 [![Vite](https://img.shields.io/badge/Vite-6.2-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.8+-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![Vercel](https://img.shields.io/badge/Frontend-Vercel-black?logo=vercel)](https://vercel.com/)
+[![Render](https://img.shields.io/badge/Backend-Render-46E3B7?logo=render)](https://render.com/)
+
+## 🌐 Live Deployment
+
+**Frontend:** [Phantom Nexus Live Application](https://phantom-nexus-theta.vercel.app/)
+
+**Backend:** [Phantom Nexus API](https://phantomnexus.onrender.com)
+
+**API Documentation:** [FastAPI Swagger UI](https://phantomnexus.onrender.com/docs)
+
+Phantom Nexus is deployed as a full-stack application using Vercel and Render.
+
+| Component | Platform | Purpose |
+|---|---|---|
+| Frontend | Vercel | React dashboard and user interface |
+| Backend | Render | FastAPI REST API and detection engine |
+| Live Monitoring | Local Windows Machine | Native network packet capture |
+
+**Deployment Notes:**
+- The frontend is hosted on Vercel.
+- The backend is hosted on Render.
+- The frontend communicates with the backend through REST API requests.
+- Render's free-tier service may sleep after inactivity and automatically wake when a request arrives. The first request may take additional time.
+- Native Windows live packet capture requires access to the local machine's network interface and administrator privileges. It must be executed locally rather than on the cloud server.
 
 ---
 
 ## Overview
 
 ### The Problem
+
 Internet of Things (IoT) devices—such as smart cameras, gateways, sensors, and micro-appliances—frequently serve as initial infiltration vectors for distributed botnet campaigns (e.g., Mirai, Bashlite, Gafgyt). Traditional perimeter security models struggle to identify early recruitment activity because initial staging occurs silently:
+
 - Low-volume command-and-control (C2) beaconing blends into normal connectivity.
 - Devices slowly drift from their expected behavior baselines over time.
 - Attackers compromise groups of peer devices in parallel, avoiding high-profile anomalies on single endpoints.
 - Adaptive machine learning baselines can be poisoned when anomalous behavior is continuously absorbed into updated normal profiles.
 
 ### The Solution
-**Phantom Nexus** is a specialized cybersecurity platform engineered to detect early-stage IoT botnet recruitment from network flow telemetry. By pairing each physical IoT asset with a virtual behavioral baseline (**Phantom Twin**), the platform continuously monitors time-windowed traffic flows, quantifies statistical drift, computes explainable 0–100 trust scores, cross-correlates peer activity across the local subnet, and freezes automated baseline adaptation when anomalies emerge. 
+
+**Phantom Nexus** is a specialized cybersecurity platform engineered to detect early-stage IoT botnet recruitment from network flow telemetry. By pairing each physical IoT asset with a virtual behavioral baseline (**Phantom Twin**), the platform continuously monitors time-windowed traffic flows, quantifies statistical drift, computes explainable 0–100 trust scores, cross-correlates peer activity across the local subnet, and freezes automated baseline adaptation when anomalies emerge.
 
 The system provides a real-time SOC-style operations dashboard, automated PDF incident report generation, LLM-powered narrative explainability, and a native Windows raw-socket live packet sniffer for auditing live devices without third-party packet capture drivers.
 
 ### Intended Users
+
 - **SOC Analysts & Incident Responders**: Investigate device deviations, inspect compromised indicators, and export audit-ready forensic summaries.
 - **IoT Fleet & Network Administrators**: Maintain situational awareness of IoT device posture, visualize communication topologies, and isolate anomalous nodes.
 - **Cybersecurity Researchers**: Prototype and evaluate botnet detection algorithms, change-point analysis, and adaptive learning safety controls against real and synthetic telemetry.
@@ -35,10 +64,12 @@ The system provides a real-time SOC-style operations dashboard, automated PDF in
 ## Key Features
 
 ### 1. Phantom Twin Behavioral Baselining & Drift Detection
+
 - **Digital Twin Modeling**: Builds statistical profiles (packet size distribution, transfer volumes, port usage, communication frequency) across sliding temporal windows.
 - **Change-Point Drift Analysis**: Leverages `ruptures` to execute non-parametric change-point detection on time-series telemetry, identifying abrupt shifts in device operational states.
 
 ### 2. Hybrid Botnet Detection Engine
+
 - **Heuristic Pattern Matcher**: Inspects traffic for hallmark botnet indicators:
   - Periodic C2 beaconing (low inter-arrival timestamp variance).
   - High-risk destination ports (e.g., Telnet/23, 2323, 37215, 52869, 4444).
@@ -47,18 +78,22 @@ The system provides a real-time SOC-style operations dashboard, automated PDF in
 - **Unified Verdict Fusion**: Merges heuristic flags and supervised classification probabilities into an unambiguous device verdict.
 
 ### 3. Trust Scoring & Risk Graph Propagation
+
 - **Dynamic Trust Metric (0–100 Scale)**: Computes a rolling health score penalized by drift severity, heuristic anomaly severity, and ML botnet probability.
 - **Topology Risk Propagation**: Constructs a `networkx` graph of peer communication relationships, diffusing localized device risk across neighboring nodes to expose coordinated subnet infections.
 
 ### 4. Gated Adaptive Learning
+
 - **Adversarial Poisoning Mitigation**: Implements safety gates around continuous baseline adaptation. If trust drops below threshold, anomalies trigger, or peer correlation spikes, model updates are automatically **frozen** or reverted to prevent poisoning the Phantom Twin.
 
 ### 5. Analyst Investigation & LLM Explainability
+
 - **Interactive Deep-Dive Console**: Detailed telemetry breakdown, anomaly timeline, peer correlation matrices, and twin divergence metrics.
 - **LLM Incident Summaries**: Optional integration with Groq (`llama-3.3-70b-versatile`) to generate natural-language SOC executive briefings (with automated fallback to local heuristic summarization).
 - **Forensic PDF Export**: One-click generation of audit-ready investigation reports via `ReportLab`.
 
 ### 6. Native Windows Live Device Packet Monitoring
+
 - **Driverless IPv4 Sniffing**: Uses Windows raw sockets (`AF_INET`, `SOCK_RAW`, `IPPROTO_IP`) to capture live network frames without requiring WinPcap or Npcap.
 - **Interface Routing & Target Verification**: Discovers host adapters, binds capture sockets, and strictly validates verified target packets vs. total interface frames.
 - **Export to Offline Pipeline**: Captured live sessions can be downloaded as standard 8-column telemetry CSVs and ingested into the full snapshot analytics pipeline.
@@ -79,7 +114,7 @@ flowchart TD
     subgraph BackendCore["FastAPI Backend Services"]
         DataLoader["Data Ingestion & Validation\n(data_loader.py)"]
         LiveEngine["Live Monitor Service\n(live_monitor.py)"]
-        
+
         subgraph Pipeline["Analytical Snapshot Pipeline"]
             FeatureEng["Feature Engineering & Windows\n(feature_engineering.py)"]
             TwinModel["Phantom Twin Baselines\n(phantom_twin.py)"]
@@ -104,26 +139,25 @@ flowchart TD
         LiveMonView["Live Packet Monitor (/live-monitoring)"]
     end
 
-    %% Data flow connections
     CSV --> DataLoader
     RawSocket --> LiveEngine
     LiveEngine -. "Export Session CSV" .-> DataLoader
-    
+
     DataLoader --> FeatureEng --> TwinModel --> DriftDet
     FeatureEng --> BotnetHeuristics
     FeatureEng --> MLModel
-    
+
     DriftDet & BotnetHeuristics & MLModel --> TrustEngine
     TrustEngine & BotnetHeuristics --> PeerCorr
     PeerCorr & TrustEngine --> GatedLearn
     TrustEngine --> RiskGraph
-    
+
     TrustEngine & RiskGraph & PeerCorr & GatedLearn --> ExplainEngine
     ExplainEngine --> PDFGen
-    
+
     Pipeline --> REST_API["FastAPI REST Endpoints"]
     LiveEngine --> REST_API
-    
+
     REST_API <--> FrontendApp
 ```
 
@@ -132,6 +166,7 @@ flowchart TD
 ## Technology Stack
 
 ### Backend
+
 | Technology | Version / Range | Purpose |
 |---|---|---|
 | **Python** | `>=3.10` | Core backend analytics engine |
@@ -144,9 +179,10 @@ flowchart TD
 | **NetworkX** | `>=3.6.1, <3.7.0` | Topological graph construction and risk propagation |
 | **ReportLab** | `>=4.4.4, <4.5.0` | Programmatic PDF forensic report rendering |
 | **Groq SDK** | `>=0.9.0` | Optional LLM integration (`llama-3.3-70b-versatile`) |
-| **Python-Multipart**| `>=0.0.22, <0.1.0` | Multipart form decoding for dataset CSV file uploads |
+| **Python-Multipart** | `>=0.0.22, <0.1.0` | Multipart form decoding for dataset CSV file uploads |
 
 ### Frontend
+
 | Technology | Version / Range | Purpose |
 |---|---|---|
 | **React** | `^19.0.0` | Modern declarative UI component hierarchy |
@@ -156,7 +192,7 @@ flowchart TD
 | **Bootstrap** | `^5.3.5` | Selected responsive grid utilities and base styles |
 | **Recharts** | `^2.15.1` | Time-series throughput, trust histories, and distribution charts |
 | **@xyflow/react** | `^12.6.4` | Interactive node-link network and risk graph visualization |
-| **react-dropzone**| `^15.0.0` | Drag-and-drop CSV dataset upload interface |
+| **react-dropzone** | `^15.0.0` | Drag-and-drop CSV dataset upload interface |
 
 ---
 
@@ -164,75 +200,158 @@ flowchart TD
 
 ```text
 Phantom Nexus/
-├── .gitignore                      # Git exclusion rules (venv, datasets, cache)
-├── README.md                       # Comprehensive project documentation
-├── start.ps1                       # Unified launch script (elevation & dual-service)
-├── test_groq.py                    # Standalone utility to test Groq API connectivity
+├── .gitignore
+├── README.md
+├── start.ps1
+├── test_groq.py
 │
 ├── backend/
-│   ├── requirements.txt            # Python dependencies with strict version constraints
+│   ├── requirements.txt
 │   │
 │   ├── app/
-│   │   ├── __init__.py             # Package initializer
-│   │   ├── main.py                 # FastAPI application, routing, snapshot orchestration
-│   │   ├── data_loader.py          # CSV loading, validation, schema normalization
-│   │   ├── feature_engineering.py  # Window aggregation and statistical feature extraction
-│   │   ├── phantom_twin.py         # Behavioral baselining and digital twin comparison
-│   │   ├── drift_detection.py      # Ruptures change-point detection on device signals
-│   │   ├── botnet_detector.py      # Heuristic detection for beaconing, ports, and outreach
-│   │   ├── ml_model.py             # 10-feature RandomForest model & botnet probability
-│   │   ├── trust_engine.py         # Trust score calculations and historical metrics
-│   │   ├── peer_correlation.py     # Subnet peer correlation analysis
-│   │   ├── gated_learning.py       # Adaptive baseline safety gate and rollback logic
-│   │   ├── risk_graph.py           # NetworkX risk topology and propagation engine
-│   │   ├── explainability.py       # Structured analyst-facing diagnostic payloads
-│   │   ├── llm_explainer.py        # Groq LLaMA narrative generator & local fallback
-│   │   ├── pdf_report_generator.py # ReportLab PDF report generation
-│   │   └── live_monitor.py         # Windows raw socket capture engine & metrics tracker
+│   │   ├── __init__.py
+│   │   ├── main.py
+│   │   ├── data_loader.py
+│   │   ├── feature_engineering.py
+│   │   ├── phantom_twin.py
+│   │   ├── drift_detection.py
+│   │   ├── botnet_detector.py
+│   │   ├── ml_model.py
+│   │   ├── trust_engine.py
+│   │   ├── peer_correlation.py
+│   │   ├── gated_learning.py
+│   │   ├── risk_graph.py
+│   │   ├── explainability.py
+│   │   ├── llm_explainer.py
+│   │   ├── pdf_report_generator.py
+│   │   └── live_monitor.py
 │   │
-│   ├── dataset/                    # Local runtime storage for telemetry datasets
-│   │   ├── iot_sample.csv          # Generated synthetic dataset (default)
-│   │   ├── iot_sample_n_baiot.csv  # Preprocessed N-BaIoT dataset (optional)
-│   │   └── uploads/                # Target directory for frontend CSV uploads
+│   ├── dataset/
+│   │   ├── iot_sample.csv
+│   │   ├── iot_sample_n_baiot.csv
+│   │   └── uploads/
 │   │
 │   └── scripts/
-│       ├── generate_demo_dataset.py # Generates synthetic multi-device IoT telemetry
-│       └── preprocess_n_baiot.py   # Formats raw N-BaIoT CSVs into Phantom schema
+│       ├── generate_demo_dataset.py
+│       └── preprocess_n_baiot.py
 │
 └── frontend/
-    ├── index.html                  # HTML entry point
-    ├── package.json                # Frontend package configuration and scripts
-    ├── postcss.config.js           # PostCSS configuration
-    ├── tailwind.config.js          # Tailwind CSS design tokens and theme extensions
-    ├── vite.config.js              # Vite build and dev-server configuration
+    ├── index.html
+    ├── package.json
+    ├── postcss.config.js
+    ├── tailwind.config.js
+    ├── vite.config.js
     │
     ├── public/
-    │   └── favicon.svg             # Application brand icon
+    │   └── favicon.svg
     │
     └── src/
-        ├── App.jsx                 # App component and client-side route declarations
-        ├── index.css               # Global stylesheets and theme configurations
-        ├── main.jsx                # React root mount script
+        ├── App.jsx
+        ├── index.css
+        ├── main.jsx
         │
         ├── components/
-        │   ├── Navbar.jsx          # Primary navigation header with route links
-        │   ├── DeviceTable.jsx     # Fleet watchlist and trust-status table
-        │   ├── FileUpload.jsx      # Drag-and-drop CSV upload with upload progress
-        │   ├── NetworkGraph.jsx    # React Flow network topology visualizer
-        │   ├── TrustScoreChart.jsx # Recharts time-series trust history chart
-        │   └── DeviceDetail.jsx    # Forensic details panel for selected device
+        │   ├── Navbar.jsx
+        │   ├── DeviceTable.jsx
+        │   ├── FileUpload.jsx
+        │   ├── NetworkGraph.jsx
+        │   ├── TrustScoreChart.jsx
+        │   └── DeviceDetail.jsx
         │
         ├── pages/
-        │   ├── Landing.jsx         # Executive landing page and feature summary
-        │   ├── Dashboard.jsx       # SOC operational dashboard and fleet posture
-        │   ├── Devices.jsx         # Device fleet overview and dataset controls
-        │   ├── DeviceInvestigation.jsx # Single-device deep-dive forensic investigation
-        │   ├── NetworkMap.jsx      # Dedicated graph-centric topological risk view
-        │   └── LiveMonitoring.jsx  # Real-time packet sniffer and session controls
+        │   ├── Landing.jsx
+        │   ├── Dashboard.jsx
+        │   ├── Devices.jsx
+        │   ├── DeviceInvestigation.jsx
+        │   ├── NetworkMap.jsx
+        │   └── LiveMonitoring.jsx
         │
         └── services/
-            └── api.js              # Centralized Axios/Fetch API wrapper for backend
+            └── api.js
 ```
+
+---
+
+## Deployment Configuration
+
+Phantom Nexus uses separate hosting platforms for the frontend and backend while maintaining a single GitHub repository.
+
+### 1. Backend Deployment — Render
+
+The FastAPI backend is deployed on Render.
+
+| Setting | Value |
+|---|---|
+| Service Type | Web Service |
+| Runtime | Python |
+| Root Directory | `backend` |
+| Branch | `main` |
+| Instance Type | Free |
+
+**Build Command:**
+
+```bash
+pip install -r requirements.txt && python scripts/generate_demo_dataset.py
+```
+
+**Start Command:**
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+**Backend URL:**
+
+https://phantomnexus.onrender.com
+
+**API Documentation:**
+
+https://phantomnexus.onrender.com/docs
+
+### 2. Frontend Deployment — Vercel
+
+The React frontend is deployed on Vercel.
+
+| Setting | Value |
+|---|---|
+| Framework Preset | Vite |
+| Root Directory | `frontend` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Install Command | `npm install` |
+
+**Environment Variable:**
+
+```env
+VITE_API_BASE_URL=https://phantomnexus.onrender.com
+```
+
+**Frontend URL:**
+
+https://phantom-nexus-theta.vercel.app/
+
+### 3. Deployment Workflow
+
+1. Both frontend and backend are maintained in the same GitHub repository.
+2. Vercel builds and hosts the React frontend from the `frontend` directory.
+3. Render builds and hosts the FastAPI backend from the `backend` directory.
+4. The frontend communicates with the deployed backend through `VITE_API_BASE_URL`.
+5. New commits pushed to the configured GitHub branch can trigger automatic deployments.
+
+### 4. Live Monitoring Deployment Limitation
+
+The live packet monitoring engine uses Windows-specific raw sockets (`AF_INET`, `SOCK_RAW`, `IPPROTO_IP`).
+
+Since cloud hosting does not provide access to the user's local Windows network interface, live packet capture must be executed locally.
+
+The live monitoring module supports:
+- IPv4 packet capture.
+- Target IP verification.
+- Monitoring status and packet metrics.
+- Live session tracking.
+- Exporting captured traffic into the standard telemetry CSV format.
+
+Exported telemetry can subsequently be processed through the Phantom Nexus analytics pipeline.
 
 ---
 
@@ -251,12 +370,14 @@ Ensure the following runtimes and utilities are installed on your host system:
 ## Installation and Setup
 
 ### 1. Clone the Repository
+
 ```powershell
 git clone https://github.com/AditiK13184/PhantomNexus.git
 cd PhantomNexus
 ```
 
 ### 2. Configure Backend Virtual Environment
+
 ```powershell
 # Create virtual environment
 python -m venv .venv
@@ -270,6 +391,7 @@ pip install -r backend/requirements.txt
 ```
 
 ### 3. Install Frontend Dependencies
+
 ```powershell
 cd frontend
 npm install
@@ -277,6 +399,7 @@ cd ..
 ```
 
 ### 4. Prepare Telemetry Dataset
+
 Because large CSV datasets are excluded from version control, generate the synthetic baseline dataset before running the platform:
 
 ```powershell
@@ -284,6 +407,7 @@ cd backend
 python scripts/generate_demo_dataset.py
 cd ..
 ```
+
 *This produces `backend/dataset/iot_sample.csv`, containing benign baselines and late-stage botnet recruitment incidents across a simulated IoT fleet.*
 
 ---
@@ -293,17 +417,20 @@ cd ..
 Environment variables can be configured in your shell session or defined in `.env` files.
 
 ### Backend Configuration
+
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `PHANTOM_DATA_SOURCE` | No | `synthetic` | Dataset mode to load on startup: `synthetic` or `n_baiot`. |
-| `GROQ_API_KEY` | No | *None (Unset)* | Groq API token for generating LLM forensic summaries. When omitted, the platform uses an intelligent local heuristic summary generator. |
+| `GROQ_API_KEY` | No | None (Unset) | Groq API token for generating LLM forensic summaries. When omitted, the platform uses an intelligent local heuristic summary generator. |
 
 ### Frontend Configuration
+
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `VITE_API_BASE_URL` | No | `http://127.0.0.1:8000` | Target URL pointing to the running FastAPI backend instance. |
 
-#### `.env.example` (Backend)
+### `.env.example` (Backend)
+
 ```env
 # Dataset selector ('synthetic' or 'n_baiot')
 PHANTOM_DATA_SOURCE=synthetic
@@ -312,7 +439,8 @@ PHANTOM_DATA_SOURCE=synthetic
 GROQ_API_KEY=your_groq_api_key_here
 ```
 
-#### `.env.example` (Frontend - `frontend/.env`)
+### `.env.example` (Frontend - `frontend/.env`)
+
 ```env
 # Backend API Base URL
 VITE_API_BASE_URL=http://127.0.0.1:8000
@@ -323,6 +451,7 @@ VITE_API_BASE_URL=http://127.0.0.1:8000
 ## Running the Application
 
 ### Option 1: Automated Launch Script (Recommended)
+
 Phantom Nexus includes an automated PowerShell orchestrator (`start.ps1`) that verifies port availability, triggers UAC elevation for the backend, and launches both services:
 
 ```powershell
@@ -331,13 +460,15 @@ Phantom Nexus includes an automated PowerShell orchestrator (`start.ps1`) that v
 
 > [!NOTE]
 > `start.ps1` automatically requests Administrator privileges (`-Verb RunAs`) so that the Live Device Monitoring service can bind Windows raw sockets. If you do not require live sniffing and prefer unprivileged execution, run:
-> ```powershell
-> .\start.ps1 -NoAdmin
-> ```
+
+```powershell
+.\start.ps1 -NoAdmin
+```
 
 ### Option 2: Manual Service Startup
 
 #### 1. Start the Backend
+
 Open a PowerShell terminal (**Run as Administrator** if using Live Packet Capture):
 
 ```powershell
@@ -353,15 +484,18 @@ $env:GROQ_API_KEY = "gsk_..."
 # Launch Uvicorn
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
+
 *Backend runs at `http://127.0.0.1:8000` (API documentation at `http://127.0.0.1:8000/docs`).*
 
 #### 2. Start the Frontend
+
 Open a second standard PowerShell terminal:
 
 ```powershell
 cd frontend
 npm run dev
 ```
+
 *Frontend runs at `http://localhost:5173`.*
 
 ---
@@ -374,8 +508,9 @@ npm run dev
   - Frontend drag-and-drop      - Digital Twin baselines        - RandomForest classification
   - Live raw-socket capture     - Ruptures change-point         - Peer correlation
 
-                                      │
-                                      ▼
+                                      |
+                                      v
+
  6. Incident Reporting    ◄─── 5. Analyst Deep Dive       ◄─── 4. Defense & Scored Posture
   - One-click PDF export        - Anomaly breakdowns            - 0-100 Trust Score
   - LLM executive summary       - Network risk graph            - Gated baseline freezing
@@ -393,8 +528,11 @@ npm run dev
 ## API Documentation
 
 FastAPI automatically generates interactive Swagger documentation accessible at:
-- **Swagger UI**: `http://127.0.0.1:8000/docs`
-- **ReDoc**: `http://127.0.0.1:8000/redoc`
+
+- **Deployed Swagger UI**: https://phantomnexus.onrender.com/docs
+- **Deployed ReDoc**: https://phantomnexus.onrender.com/redoc
+- **Local Swagger UI**: `http://127.0.0.1:8000/docs`
+- **Local ReDoc**: `http://127.0.0.1:8000/redoc`
 
 ### Key Endpoints
 
@@ -426,6 +564,7 @@ FastAPI automatically generates interactive Swagger documentation accessible at:
 Phantom Nexus uses an in-memory snapshot architecture backed by flat telemetry CSV files.
 
 ### Required Telemetry Schema
+
 All ingested datasets (synthetic, uploaded, or live captured) must adhere to the following 8-column schema:
 
 | Column Name | Data Type | Description | Example |
@@ -440,6 +579,7 @@ All ingested datasets (synthetic, uploaded, or live captured) must adhere to the
 | `packets` | Integer | Number of packets in the flow record | `1` |
 
 ### Machine Learning Feature Set
+
 The snapshot classifier engineers 10 high-order behavioral features per device window:
 
 1. `connection_frequency`: Frequency of connection attempts per unit time.
@@ -460,7 +600,9 @@ The snapshot classifier engineers 10 high-order behavioral features per device w
 *Interactive SOC Command Center Views:*
 
 ### 1. Fleet Posture Dashboard
+
 <!-- Replace with verified screenshot: docs/screenshots/dashboard.png -->
+
 ```text
 +-----------------------------------------------------------------------------------------+
 | PHANTOM NEXUS  |  Dashboard   Devices   Network Map   Live Monitoring                   |
@@ -472,7 +614,9 @@ The snapshot classifier engineers 10 high-order behavioral features per device w
 ```
 
 ### 2. Device Forensic Investigation & Digital Twin
+
 <!-- Replace with verified screenshot: docs/screenshots/investigation.png -->
+
 ```text
 +-----------------------------------------------------------------------------------------+
 | Device: camera_03 (IP: 192.168.1.105)                  Status: CRITICAL (Trust: 24/100)  |
@@ -483,7 +627,9 @@ The snapshot classifier engineers 10 high-order behavioral features per device w
 ```
 
 ### 3. Real-Time Packet Sniffing & Live Metrics
+
 <!-- Replace with verified screenshot: docs/screenshots/live_monitoring.png -->
+
 ```text
 +-----------------------------------------------------------------------------------------+
 | Target: 10.57.150.11 | Status: CAPTURING ACTIVE TRAFFIC | Elevation: Administrator Active|
@@ -505,12 +651,15 @@ $env:GROQ_API_KEY = "gsk_..."
 # Execute test
 python test_groq.py
 ```
+
 *Expected output upon valid authentication:*
+
 ```text
 SUCCESS: {"ok":true}
 ```
 
 ### Additional Verification Steps
+
 - **Backend Health Verification**: Run `curl.exe http://127.0.0.1:8000/` (returns `{"message": "Phantom Nexus backend is running"}`).
 - **Dataset Generation Verification**: Run `python backend/scripts/generate_demo_dataset.py` (verifies Pandas data creation and column formatting).
 - **Diagnostics Verification**: Run `curl.exe http://127.0.0.1:8000/live_monitoring/diagnostics` to confirm adapter discovery and elevation detection.
@@ -525,7 +674,7 @@ SUCCESS: {"ok":true}
 | **N-BaIoT Ingestion Pipeline** | Complete | Custom preprocessor maps UCI N-BaIoT CSVs into the unified schema. |
 | **CSV Upload & Refresh** | Complete | Frontend dropzone with upload progress, server validation, and pipeline reload. |
 | **Phantom Twin Baselining** | Complete | Calculates expected traffic envelopes per device. |
-| **Change-Point Drift Analysis**| Complete | Implemented via `ruptures` non-parametric search. |
+| **Change-Point Drift Analysis** | Complete | Implemented via `ruptures` non-parametric search. |
 | **Heuristic Botnet Detection** | Complete | Detects beaconing periodicity, anomalous ports, and external sweeps. |
 | **RandomForest ML Model** | Complete | 10-feature snapshot classifier trained on-the-fly per dataset refresh. |
 | **Dynamic Trust Scoring** | Complete | 0–100 scale trust engine with multi-factor degradation. |
@@ -534,6 +683,8 @@ SUCCESS: {"ok":true}
 | **LLM Incident Explainer** | Complete | Groq `llama-3.3-70b-versatile` integration with robust local heuristic fallback. |
 | **PDF Investigation Reports** | Complete | Programmatic PDF generation and streaming via `ReportLab`. |
 | **Windows Raw Packet Sniffer** | Complete | Administrator-privileged native `SOCK_RAW` capture engine with CSV session export. |
+| **Frontend Cloud Deployment** | Complete | React frontend hosted on Vercel. |
+| **Backend Cloud Deployment** | Complete | FastAPI backend hosted on Render. |
 
 ---
 
@@ -552,14 +703,18 @@ Contributions are welcome. Please adhere to the following workflow:
 
 1. **Fork the Repository** on GitHub.
 2. **Create a Feature Branch**:
+
    ```powershell
    git checkout -b feature/enhancement-name
    ```
+
 3. **Commit Your Changes**: Follow clear, conventional commit messages.
 4. **Push to Your Branch**:
+
    ```powershell
    git push origin feature/enhancement-name
    ```
+
 5. **Open a Pull Request**: Detail your changes, testing procedures, and context.
 
 ---
@@ -575,5 +730,11 @@ This project does not currently declare a public software license file (`LICENSE
 - **UCI Machine Learning Repository**: For providing the foundational [N-BaIoT dataset](https://archive.ics.uci.edu/dataset/442/detection_of_iot_botnet_attacks_n_baiot) used in IoT anomaly detection benchmarks.
 - **FastAPI & Uvicorn**: For high-performance backend asynchronous API serving.
 - **React Flow (@xyflow/react)**: For the interactive network topology graph visualizer.
-- **Ruptures**: For python change-point analysis algorithms.
+- **Ruptures**: For Python change-point analysis algorithms.
 - **Groq Cloud**: For ultra-fast inference APIs powering LLM security summarization.
+
+---
+
+<p align="center">
+  **Phantom Nexus — Detecting the Unseen. Protecting the Connected.**
+</p>
