@@ -644,27 +644,44 @@ The snapshot classifier engineers 10 high-order behavioral features per device w
 
 ## Testing
 
-The project includes an operational utility script to verify Groq LLM API connectivity and response validation:
+The repository currently includes one executable test utility, `test_groq.py`. It checks that the configured Groq API key can make a chat-completion request and prints the response. It is an external-service smoke test, not an offline or automated test suite.
+
+Run it from the repository root after installing the backend requirements and setting a valid Groq API key:
 
 ```powershell
-# Set your Groq API key
 $env:GROQ_API_KEY = "gsk_..."
-
-# Execute test
 python test_groq.py
 ```
 
-*Expected output upon valid authentication:*
+On a successful request, the script prints the model response with a `SUCCESS:` prefix. The expected response content is `{"ok":true}`; API, network, or authentication errors are printed with an `ERROR:` prefix. The script exits with a message if `GROQ_API_KEY` is not set.
+
+### Manual Smoke Checks
+
+These checks are not part of an automated test runner:
+
+1. **Generate the demo dataset** (from the repository root):
 
 ```text
-SUCCESS: {"ok":true}
+python backend/scripts/generate_demo_dataset.py
 ```
 
-### Additional Verification Steps
+The script writes a deterministic synthetic telemetry CSV to `backend/dataset/iot_sample.csv`, replacing that file if it already exists, and prints the number of rows written. This checks that the dataset-generation script runs and produces its output file.
 
-- **Backend Health Verification**: Run `curl.exe http://127.0.0.1:8000/` (returns `{"message": "Phantom Nexus backend is running"}`).
-- **Dataset Generation Verification**: Run `python backend/scripts/generate_demo_dataset.py` (verifies Pandas data creation and column formatting).
-- **Diagnostics Verification**: Run `curl.exe http://127.0.0.1:8000/live_monitoring/diagnostics` to confirm adapter discovery and elevation detection.
+2. **Check backend health** while the backend is running:
+
+```powershell
+curl.exe http://127.0.0.1:8000/
+```
+
+The endpoint should return `{"message":"Phantom Nexus backend is running"}`.
+
+3. **Inspect live-monitoring diagnostics** while the backend is running:
+
+```powershell
+curl.exe http://127.0.0.1:8000/live_monitoring/diagnostics
+```
+
+The JSON response reports the backend PID, whether the process is elevated, the default local IP, available network interfaces, and whether a monitoring session is active. Administrator privileges are relevant to live packet capture; this diagnostics request itself only reports the current process and interface state.
 
 ---
 
