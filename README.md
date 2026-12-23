@@ -1,6 +1,6 @@
 # Phantom Nexus
 
-> **Autonomous Digital Twin & Behavioral Telemetry Intelligence Platform for IoT Botnet Recruitment Detection**
+> **A platform that monitors IoT device behaviour and helps detect early signs of botnet attacks.**
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.129+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -32,7 +32,7 @@ Phantom Nexus is deployed as a full-stack application using Vercel and Render.
 - The backend is hosted on Render.
 - The frontend communicates with the backend through REST API requests.
 - Render's free-tier service may sleep after inactivity and automatically wake when a request arrives. The first request may take additional time.
-- Native Windows live packet capture requires access to the local machine's network interface and administrator privileges. It must be executed locally rather than on the cloud server.
+- Live packet capture needs access to the network interface on a local Windows machine and must be run locally with administrator privileges. It cannot run on the cloud server.
 
 ---
 
@@ -40,24 +40,29 @@ Phantom Nexus is deployed as a full-stack application using Vercel and Render.
 
 ### The Problem
 
-Internet of Things (IoT) devices—such as smart cameras, gateways, sensors, and micro-appliances—frequently serve as initial infiltration vectors for distributed botnet campaigns (e.g., Mirai, Bashlite, Gafgyt). Traditional perimeter security models struggle to identify early recruitment activity because initial staging occurs silently:
+IoT devices such as smart cameras, routers, and sensors connect to the internet and exchange data. If an attacker compromises these devices, they can secretly become part of a botnet—a group of infected devices controlled by an attacker.
 
-- Low-volume command-and-control (C2) beaconing blends into normal connectivity.
-- Devices slowly drift from their expected behavior baselines over time.
-- Attackers compromise groups of peer devices in parallel, avoiding high-profile anomalies on single endpoints.
-- Adaptive machine learning baselines can be poisoned when anomalous behavior is continuously absorbed into updated normal profiles.
+Detecting this activity can be difficult because:
+
+- A compromised device may continue to work normally.
+- It may quietly contact an attacker's server at regular intervals.
+- Its network activity may slowly change over time.
+- Several devices may show similar suspicious behaviour at the same time.
+- A system that keeps learning without checking for attacks may start treating malicious activity as normal.
 
 ### The Solution
 
-**Phantom Nexus** is a specialized cybersecurity platform engineered to detect early-stage IoT botnet recruitment from network flow telemetry. By pairing each physical IoT asset with a virtual behavioral baseline (**Phantom Twin**), the platform continuously monitors time-windowed traffic flows, quantifies statistical drift, computes explainable 0–100 trust scores, cross-correlates peer activity across the local subnet, and freezes automated baseline adaptation when anomalies emerge.
+**Phantom Nexus** analyses network traffic to find unusual changes in IoT device behaviour. It creates a normal behaviour profile for each device, called a **Phantom Twin**, and compares new activity with that profile.
 
-The system provides a real-time SOC-style operations dashboard, automated PDF incident report generation, LLM-powered narrative explainability, and a native Windows raw-socket live packet sniffer for auditing live devices without third-party packet capture drivers.
+The platform combines rule-based checks and machine learning to identify suspicious activity. It also calculates a trust score from 0 to 100, compares activity between connected devices, and can pause baseline updates when suspicious behaviour is detected.
+
+The application includes a dashboard, device investigation pages, network visualisations, PDF reports, optional AI-generated incident summaries, and a Windows-based live packet monitoring module.
 
 ### Intended Users
 
-- **SOC Analysts & Incident Responders**: Investigate device deviations, inspect compromised indicators, and export audit-ready forensic summaries.
-- **IoT Fleet & Network Administrators**: Maintain situational awareness of IoT device posture, visualize communication topologies, and isolate anomalous nodes.
-- **Cybersecurity Researchers**: Prototype and evaluate botnet detection algorithms, change-point analysis, and adaptive learning safety controls against real and synthetic telemetry.
+- **Security analysts**: Review suspicious devices and generate incident reports.
+- **Network administrators**: Monitor connected IoT devices and view communication patterns.
+- **Cybersecurity learners and researchers**: Explore IoT traffic analysis and botnet detection techniques.
 
 ---
 
@@ -65,38 +70,35 @@ The system provides a real-time SOC-style operations dashboard, automated PDF in
 
 ### 1. Phantom Twin Behavioral Baselining & Drift Detection
 
-- **Digital Twin Modeling**: Builds statistical profiles (packet size distribution, transfer volumes, port usage, communication frequency) across sliding temporal windows.
-- **Change-Point Drift Analysis**: Leverages `ruptures` to execute non-parametric change-point detection on time-series telemetry, identifying abrupt shifts in device operational states.
+- **Digital Twin Modeling**: Learns each device's usual network behaviour, such as how often it communicates, how much data it transfers, and which ports it uses.
+- **Change-Point Detection**: Uses `ruptures` to find sudden changes in network activity over time.
 
 ### 2. Hybrid Botnet Detection Engine
 
-- **Heuristic Pattern Matcher**: Inspects traffic for hallmark botnet indicators:
-  - Periodic C2 beaconing (low inter-arrival timestamp variance).
-  - High-risk destination ports (e.g., Telnet/23, 2323, 37215, 52869, 4444).
-  - Outbound external IP fanout spikes and DNS anomalies.
-- **Behavioral Machine Learning Classifier**: Extracts a 10-dimensional engineered feature vector per device window and trains an ephemeral snapshot-local `RandomForestClassifier` to estimate botnet probability.
-- **Unified Verdict Fusion**: Merges heuristic flags and supervised classification probabilities into an unambiguous device verdict.
+- **Rule-based detection**: Checks for suspicious patterns, such as repeated contact with an external server, unusual destination ports, and sudden increases in the number of external IP addresses contacted.
+- **Machine learning detection**: Uses a `RandomForestClassifier` to analyse 10 network behaviour features and estimate the likelihood of botnet activity.
+- **Combined result**: Brings together the rule-based checks and machine learning result to produce a device verdict.
 
 ### 3. Trust Scoring & Risk Graph Propagation
 
-- **Dynamic Trust Metric (0–100 Scale)**: Computes a rolling health score penalized by drift severity, heuristic anomaly severity, and ML botnet probability.
-- **Topology Risk Propagation**: Constructs a `networkx` graph of peer communication relationships, diffusing localized device risk across neighboring nodes to expose coordinated subnet infections.
+- **Trust Score (0–100)**: Gives each device a score based on behaviour changes, suspicious patterns, and the machine learning result. A lower score means more warning signs were found.
+- **Network Risk Graph**: Uses `networkx` to show how devices communicate and help identify groups of devices that may be affected together.
 
 ### 4. Gated Adaptive Learning
 
-- **Adversarial Poisoning Mitigation**: Implements safety gates around continuous baseline adaptation. If trust drops below threshold, anomalies trigger, or peer correlation spikes, model updates are automatically **frozen** or reverted to prevent poisoning the Phantom Twin.
+- **Protecting the baseline**: If suspicious activity is detected, the system pauses baseline updates. This helps prevent the device's abnormal behaviour from being learned as normal behaviour.
 
 ### 5. Analyst Investigation & LLM Explainability
 
-- **Interactive Deep-Dive Console**: Detailed telemetry breakdown, anomaly timeline, peer correlation matrices, and twin divergence metrics.
-- **LLM Incident Summaries**: Optional integration with Groq (`llama-3.3-70b-versatile`) to generate natural-language SOC executive briefings (with automated fallback to local heuristic summarization).
-- **Forensic PDF Export**: One-click generation of audit-ready investigation reports via `ReportLab`.
+- **Device investigation**: Shows network activity, detected anomalies, behaviour changes, and related devices.
+- **AI incident summaries**: Optional Groq integration (`llama-3.3-70b-versatile`) explains findings in plain language. A local summary method is used if the API is not configured.
+- **PDF reports**: Generates downloadable investigation reports using `ReportLab`.
 
 ### 6. Native Windows Live Device Packet Monitoring
 
-- **Driverless IPv4 Sniffing**: Uses Windows raw sockets (`AF_INET`, `SOCK_RAW`, `IPPROTO_IP`) to capture live network frames without requiring WinPcap or Npcap.
-- **Interface Routing & Target Verification**: Discovers host adapters, binds capture sockets, and strictly validates verified target packets vs. total interface frames.
-- **Export to Offline Pipeline**: Captured live sessions can be downloaded as standard 8-column telemetry CSVs and ingested into the full snapshot analytics pipeline.
+- **Live packet capture**: Uses Windows raw sockets (`AF_INET`, `SOCK_RAW`, `IPPROTO_IP`) to capture IPv4 packets without WinPcap or Npcap.
+- **Target verification**: Finds available network interfaces and checks which captured packets belong to the selected device IP.
+- **CSV export**: Saves captured session data in the project's 8-column CSV format so it can be analysed by the offline pipeline.
 
 ---
 
@@ -342,7 +344,7 @@ https://phantom-nexus-theta.vercel.app/
 
 The live packet monitoring engine uses Windows-specific raw sockets (`AF_INET`, `SOCK_RAW`, `IPPROTO_IP`).
 
-Since cloud hosting does not provide access to the user's local Windows network interface, live packet capture must be executed locally.
+The cloud server cannot access your computer's network interface. Therefore, live packet capture must be run on the local Windows machine.
 
 The live monitoring module supports:
 - IPv4 packet capture.
@@ -516,12 +518,12 @@ npm run dev
   - LLM executive summary       - Network risk graph            - Gated baseline freezing
 ```
 
-1. **Telemetry Ingestion**: The system loads the active dataset or ingests real-time raw packets from a physical adapter.
-2. **Behavioral Baselining**: `phantom_twin.py` establishes nominal behavioral baselines across sliding time windows for each device.
-3. **Drift & Botnet Detection**: `drift_detection.py` identifies sudden statistical divergence via change-point analysis. `botnet_detector.py` and `ml_model.py` detect recruitment indicators (beaconing, scan ports, external IPs).
-4. **Trust Assessment & Gated Adaptation**: The trust engine computes a comprehensive health score. If anomalous signals exceed safety bounds, `gated_learning.py` halts baseline updates to prevent model poisoning.
-5. **SOC Investigation**: Analysts navigate from the Fleet Overview into the single-device investigation view, reviewing peer correlation maps and feature divergence graphs.
-6. **Reporting**: The analyst reviews the LLM-generated forensic briefing and exports a branded PDF report for stakeholder remediation.
+1. **Collect data**: Load a telemetry CSV file or capture packets using the local Windows monitoring module.
+2. **Build a behaviour baseline**: `phantom_twin.py` learns the usual network activity of each device.
+3. **Find unusual activity**: `drift_detection.py`, `botnet_detector.py`, and `ml_model.py` check for sudden changes and possible botnet indicators.
+4. **Calculate risk**: The trust engine assigns a score. If suspicious activity is found, `gated_learning.py` can pause baseline updates.
+5. **Investigate devices**: Review device details, behaviour changes, and connections with other devices in the dashboard.
+6. **Generate a report**: View the incident summary and download a PDF investigation report.
 
 ---
 
