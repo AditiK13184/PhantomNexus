@@ -36,41 +36,80 @@ const features = [
 export default function Landing() {
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-3xl border border-[var(--hero-border)] bg-[var(--hero-bg)] px-6 py-10 shadow-[var(--hero-shadow)] sm:px-10 sm:py-14">
-        <div className="pointer-events-none absolute -top-28 right-[-120px] h-80 w-80 rounded-full bg-[var(--accent-primary)]/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-[-100px] h-72 w-72 rounded-full bg-orange-400/10 blur-3xl" />
-
-        <p className="font-mono text-xs uppercase tracking-[0.34em] text-[var(--accent-primary)]">Phantom Nexus</p>
-        <h1 className="mt-4 max-w-4xl font-display text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">
-          Stop IoT botnet recruitment before it becomes network-wide compromise.
-        </h1>
-        <p className="mt-5 max-w-3xl text-base soft-label sm:text-lg">
-          A unified detection and investigation platform for security teams: identify suspicious devices early,
-          understand why risk is rising, and respond with confidence.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link className="btn-accent rounded-xl px-5 py-3 text-sm font-semibold" to="/dashboard">
-            Enter Command Dashboard
-          </Link>
-          <Link className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10" to="/devices">
-            Explore Devices
-          </Link>
+      <section className="landing-hero relative overflow-hidden rounded-[2rem] p-6 sm:p-10 lg:p-12">
+        <div className="landing-hero-glow landing-hero-glow-primary" />
+        <div className="landing-hero-glow landing-hero-glow-secondary" />
+        <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <div className="eyebrow"><span className="eyebrow-line" /> Autonomous IoT defense</div>
+            <h1 className="mt-5 max-w-3xl font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+              See the signal.
+              <span className="hero-title-accent"> Stop the spread.</span>
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-7 soft-label sm:text-lg">
+              Detect botnet recruitment before it becomes a network-wide compromise. One clear view of device trust,
+              emerging anomalies, and the connections that matter.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link className="btn-accent inline-flex items-center rounded-xl px-5 py-3.5 text-sm font-semibold" to="/dashboard">
+                Open command dashboard
+              </Link>
+              <Link className="btn-quiet rounded-xl px-5 py-3.5 text-sm font-semibold" to="/devices">
+                Explore fleet
+              </Link>
+            </div>
+            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3">
+              {['Behavior-led detection', 'Explainable risk', 'Live investigation'].map((item) => (
+                <span key={item} className="hero-proof"><span className="hero-proof-dot" />{item}</span>
+              ))}
+            </div>
+          </div>
+          <div className="hero-visual" aria-hidden="true">
+            <div className="hero-visual-top">
+              <span>NETWORK MAP / VISUAL PREVIEW</span>
+              <span className="hero-visual-tag">THREAT SURFACE</span>
+            </div>
+            <div className="radar-stage">
+              <div className="radar-ring radar-ring-outer" />
+              <div className="radar-ring radar-ring-middle" />
+              <div className="radar-ring radar-ring-inner" />
+              <div className="radar-crosshair radar-crosshair-x" />
+              <div className="radar-crosshair radar-crosshair-y" />
+              <div className="radar-sweep" />
+              <div className="radar-core"><span>PN</span></div>
+              <span className="radar-node radar-node-one" />
+              <span className="radar-node radar-node-two" />
+              <span className="radar-node radar-node-three" />
+              <span className="radar-node radar-node-four" />
+              <span className="radar-link radar-link-one" />
+              <span className="radar-link radar-link-two" />
+              <span className="radar-link radar-link-three" />
+            </div>
+            <div className="hero-visual-footer">
+              <div><span className="hero-visual-label">TRUST ENGINE</span><strong>Behavioral analysis</strong></div>
+              <span className="hero-signal-bars"><i /><i /><i /><i /><i /><i /><i /><i /></span>
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="space-y-4">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.34em] text-[var(--accent-primary)]">What We Offer</p>
-            <h2 className="mt-2 font-display text-3xl font-semibold">Features built for modern SOC operations</h2>
+            <div className="eyebrow"><span className="eyebrow-line" /> Platform capabilities</div>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight">Clarity from signal to response</h2>
+            <p className="mt-2 max-w-2xl text-sm soft-label">A focused toolkit to help analysts move from early warning to confident action.</p>
           </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {features.map((feature) => (
-            <article key={feature.title} className="surface-card rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-primary)]/40">
+          {features.map((feature, index) => (
+            <article key={feature.title} className="feature-card group rounded-3xl p-6">
+              <div className="mb-5 flex items-center justify-between">
+                <span className="feature-index">0{index + 1}</span>
+              </div>
               <h3 className="font-display text-xl font-semibold text-white">{feature.title}</h3>
-              <p className="mt-3 text-sm soft-label">{feature.description}</p>
+              <p className="mt-3 text-sm leading-6 soft-label">{feature.description}</p>
             </article>
           ))}
         </div>

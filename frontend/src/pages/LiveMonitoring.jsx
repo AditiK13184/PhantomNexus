@@ -249,7 +249,7 @@ export default function LiveMonitoring() {
                     : 'border-white/10 bg-white/5 soft-label hover:bg-white/10 hover:text-white'
                 }`}
               >
-                🎯 Target {ifaceIp}
+                Target {ifaceIp}
               </button>
             ))}
           </div>
@@ -276,7 +276,7 @@ export default function LiveMonitoring() {
             {ipError && <p className="mt-1.5 text-xs text-red-400">{ipError}</p>}
             {isLoopbackTarget && (
               <p className="mt-1.5 text-xs text-amber-300">
-                ⚠️ Notice: Windows NDIS raw sockets do not capture 127.0.0.1 loopback packets. To monitor real traffic on this laptop, select your network IP ({diagnostics?.default_local_ip || '10.57.150.11'}) above.
+                Notice: Windows NDIS raw sockets do not capture 127.0.0.1 loopback packets. To monitor real traffic on this laptop, select your network IP ({diagnostics?.default_local_ip || '10.57.150.11'}) above.
               </p>
             )}
           </div>
@@ -336,7 +336,7 @@ export default function LiveMonitoring() {
         {permissionDenied && (
           <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5">
             <div className="flex items-start gap-3">
-              <span className="text-xl">⚠️</span>
+              <span className="shrink-0 rounded-lg border border-amber-400/30 bg-amber-400/10 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-amber-200">Warning</span>
               <div>
                 <h4 className="font-semibold text-amber-200">
                   Administrator Privileges Required for Raw Socket (Backend PID: {currentPid || 'Unknown'})
@@ -359,7 +359,7 @@ export default function LiveMonitoring() {
         {isCapturing && !targetVerified && (
           <div className="rounded-2xl border border-cyan-500/30 bg-cyan-950/20 p-5">
             <div className="flex items-start gap-3">
-              <span className="text-xl">📡</span>
+              <span className="shrink-0 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-cyan-200">Capture</span>
               <div>
                 <h4 className="font-semibold text-cyan-200">
                   Awaiting Target Traffic — Hotspot &amp; Wi-Fi Isolation Advisory
@@ -527,14 +527,14 @@ export default function LiveMonitoring() {
                       key={idx}
                       className="flex items-center gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200"
                     >
-                      <span className="text-base">🚨</span>
+                      <span className="shrink-0 rounded-md border border-red-400/30 bg-red-400/10 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-red-200">Alert</span>
                       <span className="font-medium">{anomaly}</span>
                     </div>
                   ))
                 ) : (
                   <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-xs text-emerald-300/80">
                     {targetVerified
-                      ? '✓ No active recruitment indicators detected in current packet stream.'
+                      ? 'Clear: No active recruitment indicators detected in current packet stream.'
                       : 'No indicators active (Awaiting target traffic).'}
                   </div>
                 )}
@@ -680,7 +680,7 @@ export default function LiveMonitoring() {
                 download={`${session.session_id}.csv`}
                 className="btn-accent inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
               >
-                <span>📥</span> Download Captured CSV
+                <span className="rounded-md border border-current/20 px-2 py-1 font-mono text-[9px] uppercase tracking-wider">CSV</span> Download Captured CSV
               </a>
             </div>
           </div>

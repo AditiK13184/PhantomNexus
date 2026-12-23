@@ -91,12 +91,18 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <section className="page-hero rounded-3xl p-6">
-        <p className="font-mono text-xs uppercase tracking-[0.34em] text-[var(--accent-primary)]">SOC Overview</p>
-        <h2 className="mt-2 font-display text-3xl font-semibold">Fleet posture and early recruitment risk</h2>
-        <p className="mt-2 max-w-3xl text-sm soft-label">
-          Monitor trust degradation, drift movement, and propagation pressure across connected IoT assets from one incident-oriented view.
-        </p>
+      <section className="page-hero dashboard-hero relative overflow-hidden rounded-3xl p-6 sm:p-8">
+        <div className="dashboard-hero-decoration" aria-hidden="true" />
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <div className="eyebrow"><span className="eyebrow-line" /> Security operations / overview</div>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Fleet command center</h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 soft-label">
+              Monitor trust degradation, drift movement, and propagation pressure across connected IoT assets.
+            </p>
+          </div>
+          <div className="dashboard-refresh"><span className="status-pulse" /><div><strong>AUTO REFRESH</strong><span>Updates every 5 sec</span></div></div>
+        </div>
       </section>
 
       {/* Live Monitoring Active Telemetry Banner */}
@@ -117,30 +123,38 @@ export default function Dashboard() {
             to="/live-monitoring"
             className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-400/20 transition"
           >
-            Open Live Console →
+            Open Live Console
           </Link>
         </section>
       )}
 
       <section className="grid gap-4 md:grid-cols-3">
         {[
-          { label: 'Total Devices', value: devices.length, accent: 'text-[var(--accent-primary)]' },
-          { label: 'Risky Devices', value: riskyDevices.length, accent: 'text-[var(--warning-text)]' },
-          { label: 'Average Trust Score', value: averageTrust, accent: 'kpi-number' },
+          { label: 'Total devices', value: devices.length, accent: 'metric-cyan', note: 'Assets in monitored fleet', index: '01' },
+          { label: 'Needs attention', value: riskyDevices.length, accent: 'metric-amber', note: 'Trust score below 70', index: '02' },
+          { label: 'Average trust', value: averageTrust, accent: 'metric-white', note: 'Fleet-wide confidence score', index: '03' },
         ].map((stat) => (
-          <div key={stat.label} className="surface-card rounded-3xl p-6">
-            <p className="font-mono text-xs uppercase tracking-[0.3em] soft-label">{stat.label}</p>
-            <p className={`mt-4 font-mono text-4xl font-semibold ${stat.accent}`}>{stat.value}</p>
+          <div key={stat.label} className="metric-card rounded-3xl p-5 sm:p-6">
+            <div className="flex items-center justify-between">
+              <p className="font-mono text-[11px] uppercase tracking-[0.22em] soft-label">{stat.label}</p>
+              <span className="metric-index">{stat.index}</span>
+            </div>
+            <div className="mt-4 flex items-end justify-between gap-3">
+              <p className={`font-mono text-4xl font-semibold tracking-tight ${stat.accent}`}>{stat.value}</p>
+              <span className="metric-sparkline" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
+            </div>
+            <p className="mt-2 text-xs soft-label">{stat.note}</p>
           </div>
         ))}
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <TrustScoreChart history={systemHistory} title="System Trust Trajectory" />
-        <div className="panel rounded-3xl p-6">
+        <div className="panel dashboard-panel rounded-3xl p-6">
           <div className="mb-5">
-            <h2 className="font-display text-xl font-semibold">Risk Distribution</h2>
-            <p className="text-sm text-mist">Fleet-wide segmentation by current trust posture.</p>
+            <div className="eyebrow"><span className="eyebrow-line" /> Current posture</div>
+            <h2 className="mt-2 font-display text-xl font-semibold">Risk distribution</h2>
+            <p className="text-sm text-mist">Fleet-wide segmentation by trust posture.</p>
           </div>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -177,23 +191,29 @@ export default function Dashboard() {
 
       <section className="grid gap-6 xl:grid-cols-[1.25fr_0.75fr]">
         <NetworkGraph graph={graph} height={420} />
-        <div className="panel rounded-3xl p-6">
+        <div className="panel dashboard-panel rounded-3xl p-6">
           <div className="mb-5">
-            <h2 className="font-display text-xl font-semibold">Priority Queue</h2>
-            <p className="text-sm text-mist">Devices with the strongest signs of recruitment drift and outbound abuse.</p>
+            <div className="eyebrow"><span className="eyebrow-line" /> Analyst attention</div>
+            <h2 className="mt-2 font-display text-xl font-semibold">Priority queue</h2>
+            <p className="text-sm text-mist">Devices with the strongest signs of recruitment drift.</p>
           </div>
           <div className="space-y-3">
             {devices.slice(0, 5).map((device) => (
-              <div key={device.device_id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+              <div key={device.device_id} className="priority-card rounded-2xl p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <div className="font-display text-lg font-semibold text-white">{device.device_id}</div>
-                    <div className="mt-1 text-sm text-mist">{device.anomalies.join(', ') || 'No active anomalies'}</div>
+                    <div className="font-display text-base font-semibold text-white">{device.device_id}</div>
+                    <div className="mt-1 line-clamp-2 text-sm text-mist">{device.anomalies.join(', ') || 'No active anomalies'}</div>
                   </div>
-                  <div className="rounded-2xl bg-black/20 px-3 py-2 font-mono text-lg text-white">{device.trust_score}</div>
+                  <div className="trust-chip"><span>TRUST</span><strong>{device.trust_score}</strong></div>
                 </div>
               </div>
             ))}
+            {!devices.length && (
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-5 text-sm soft-label">
+                Fleet telemetry will appear here when the backend is connected.
+              </div>
+            )}
           </div>
         </div>
       </section>
